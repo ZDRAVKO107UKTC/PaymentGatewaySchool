@@ -1,16 +1,59 @@
 #include <iostream>
+#include <memory>
+#include <string>
 
-// TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
+class PaymentGateway {
+public:
+    virtual ~PaymentGateway() = default;
+    virtual void processPayment(double amount) = 0;
+};
+
+class PayPalGateway final : public PaymentGateway {
+public:
+    void processPayment(double amount) override {
+        std::cout << "[PayPal]: Processing payment of $" << amount << "\n";
+    }
+};
+
+class StripeGateway final : public PaymentGateway {
+public:
+    void processPayment(double amount) override {
+        std::cout << "[Stripe]: Processing payment of $" << amount << "\n";
+    }
+};
+
+class PaymentFactory {
+public:
+    static std::unique_ptr<PaymentGateway> create(const std::string& type) {
+        if (type == "paypal") {
+            return std::make_unique<PayPalGateway>();
+        }
+        if (type == "stripe") {
+            return std::make_unique<StripeGateway>();
+        }
+        return nullptr;
+    }
+};
+
 int main() {
-    // TIP Press <shortcut actionId="RenameElement"/> when your caret is at the <b>lang</b> variable name to see how CLion can help you rename it.
-    auto lang = "C++";
-    std::cout << "Hello and welcome to " << lang << "!\n";
+    auto paypal = PaymentFactory::create("paypal");
+    if (paypal) {
+        paypal->processPayment(49.99);
+    } else {
+        std::cout << "Unknown payment type: paypal\n";
+    }
 
-    for (int i = 1; i <= 5; i++) {
-        // TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-        std::cout << "i = " << i << std::endl;
+    auto stripe = PaymentFactory::create("stripe");
+    if (stripe) {
+        stripe->processPayment(120.00);
+    } else {
+        std::cout << "Unknown payment type: stripe\n";
+    }
+
+    auto unknown = PaymentFactory::create("applepay");
+    if (!unknown) {
+        std::cout << "Unknown payment type: applepay\n";
     }
 
     return 0;
-    // TIP See CLion help at <a href="https://www.jetbrains.com/help/clion/">jetbrains.com/help/clion/</a>. Also, you can try interactive lessons for CLion by selecting 'Help | Learn IDE Features' from the main menu.
 }
